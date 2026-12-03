@@ -1,0 +1,132 @@
+<!doctype html>
+<!-- INSTALLATION : crée youtube.html À CÔTÉ d’index.html dans ton dépôt GitHub.
+Dans index.html, colle le lien ci-dessous juste avant </body>, puis enregistre les deux fichiers :
+<a href="./youtube.html" style="position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:1000;padding:7px 11px;background:#111;color:#ededed;border:1px solid #444;border-radius:20px;text-decoration:none;font:600 12px system-ui">▶ YouTube Music</a>
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Music — Wrapped Illimité</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--panel:#0a0a0a;--line:#232323;--muted:#a1a1a1;--text:#ededed;--accent:#a9c5b3}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}a{color:inherit}main,.nav{width:min(1120px,calc(100% - 32px));margin:auto}.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:70px}.brand,.eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}.eyebrow{color:var(--accent);margin-bottom:10px}.nav-wrap{border-bottom:1px solid var(--line)}.btn,select,input[type=search]{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border:1px solid #303030;border-radius:9px;padding:8px 13px;background:#131313;color:var(--text);font:inherit;text-decoration:none}.btn{cursor:pointer;white-space:nowrap}.btn:hover{border-color:var(--accent)}.primary{background:var(--accent);color:#0a100c;border-color:transparent;font-weight:700}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}main{padding:42px 0 64px}h1{font-size:clamp(2.4rem,8vw,5rem);letter-spacing:-.075em;line-height:1;margin:0 0 14px}h2{font-size:1.04rem;letter-spacing:-.02em;margin:0 0 12px}p{margin:0 0 10px}.muted,small{color:var(--muted)}.intro{max-width:62ch}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}.setup{margin:28px 0 22px}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.setup details{margin-top:13px;font-size:.88rem;color:var(--muted)}summary{cursor:pointer}.status{margin-top:12px;overflow-wrap:anywhere}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.kpis strong{display:block;font-size:clamp(1.25rem,4vw,2.1rem);letter-spacing:-.06em;overflow-wrap:anywhere}.kpis .card:first-child strong{color:var(--accent)}.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.section{margin-top:10px}.bar{height:6px;border-radius:8px;background:#222;overflow:hidden}.bar span{display:block;background:var(--accent);height:100%}.month{display:grid;grid-template-columns:5.5ch minmax(0,1fr) 7ch;align-items:center;gap:8px;padding:4px 0}.month b,.count{text-align:right}.rank{display:grid;grid-template-columns:2.5ch minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0}.rank:last-child{border-bottom:0}.rank strong,.rank small{display:block;overflow-wrap:anywhere}.rank strong{font-size:.91rem}.rank .count{color:var(--accent)}.search{width:min(100%,340px);margin-bottom:9px}.note{margin-top:19px;font-size:.84rem}.check{display:flex;gap:6px;align-items:center}.empty{color:var(--muted);padding:8px 0}@media(max-width:680px){main{padding-top:27px}.kpis{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.card{padding:14px}.nav{min-height:60px}}
+</style>
+</head>
+<body>
+<header class="nav-wrap"><nav class="nav" aria-label="Navigation principale"><span class="brand">Wrapped Illimité</span><a class="btn" href="./index.html">← Spotify</a></nav></header>
+<main>
+<div class="eyebrow">02 / Historique importé</div>
+<h1>YouTube Music</h1>
+<p class="muted intro">Retrouve tes titres et chaînes les plus fréquentés, tes périodes les plus actives et ton heure de pointe. Tes fichiers sont lus dans ton navigateur, sans envoi à un serveur.</p>
+<section class="card setup" aria-labelledby="import-title">
+<h2 id="import-title">Importer ton historique</h2>
+<div class="controls"><button id="pick" class="btn primary" type="button">Importer un JSON</button><input id="file" type="file" multiple accept=".json,application/json" hidden><button id="demo" class="btn" type="button">Données de démo</button><button id="clear" class="btn" type="button" hidden>Effacer l’historique local</button></div>
+<details><summary>Où trouver le fichier ?</summary><p>Dans <a href="https://takeout.google.com/" target="_blank" rel="noopener noreferrer">Google Takeout</a>, sélectionne « YouTube et YouTube Music », conserve l’historique et choisis le format JSON. Décompresse l’archive, puis sélectionne le JSON de l’historique de visionnage (souvent nommé <code>watch-history.json</code>). Importe uniquement ce fichier, pas l’historique de recherche.</p><a href="https://support.google.com/accounts/answer/3024190?hl=fr" target="_blank" rel="noopener noreferrer">Aide officielle Google ↗</a></details>
+<p class="status muted" id="status" role="status">Aucun historique chargé. Tu peux commencer avec la démo.</p>
+</section>
+<section id="dashboard" hidden aria-label="Statistiques">
+<div class="controls"><label for="year">Année</label><select id="year"><option value="">Toutes</option></select><label class="check"><input id="mixed" type="checkbox"> Inclure les vidéos YouTube et les entrées non identifiées</label></div>
+<div id="kpis" class="kpis"></div>
+<section class="card section"><h2>Activité par mois</h2><p class="muted" id="monthsCaption"></p><div id="months"></div></section>
+<div class="split"><section class="card"><h2>Titres les plus joués</h2><input id="search" type="search" class="search" placeholder="Rechercher un titre…" aria-label="Rechercher un titre"><div id="tracks"></div></section><section class="card"><h2>Chaînes / artistes fréquents</h2><div id="channels"></div></section></div>
+<p class="muted note">Une entrée correspond à une activité enregistrée, pas nécessairement à une lecture complète. La durée réellement écoutée et les skips ne sont pas calculés. Le classement « chaînes / artistes » utilise le nom de la chaîne lorsqu’il est présent, et les dates sont affichées dans le fuseau de cet appareil.</p>
+</section>
+</main>
+<script type="faf18536387aaffa0c4715f5-text/javascript">
+'use strict';
+const $ = id => document.getElementById(id);
+const nf = new Intl.NumberFormat('fr-FR');
+let historyRows = [], demoMode = false, busy = false;
+const label = (tag, text, cls) => {const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;};
+const clean = v => typeof v==='string' ? v.trim() : '';
+function video(url){
+  try {const u=new URL(url);if(!['https:','http:'].includes(u.protocol))return '';
+    const id=u.hostname==='youtu.be'?u.pathname.slice(1).split('/')[0]:/(^|\.)youtube\.com$/i.test(u.hostname)?(u.searchParams.get('v')||u.pathname.match(/^\/(?:shorts|live)\/([\w-]{11})(?:\/|$)/)?.[1]):'';
+    return /^[\w-]{11}$/.test(id||'')?id:'';
+  } catch{return '';}
+}
+function normalize(e){
+  if(!e||typeof e!=='object')return null;
+  const ts=typeof e.time==='string'?Date.parse(e.time):NaN;
+  const name=clean(e.title).replace(/^(?:Watched|Écouté(?:e)?|A regardé|Vous avez regardé|Visionné(?:e)?|Regardé(?:e)?)\s*[:：]?\s+/iu,'').trim();
+  const url=clean(e.titleUrl),id=video(url),header=clean(e.header);
+  const hints=[header,...(Array.isArray(e.products)?e.products:[]),...(Array.isArray(e.activityControls)?e.activityControls:[])].map(clean);
+  let music=hints.some(s=>/youtube\s+music/i.test(s));
+  try{music=music||new URL(url).hostname==='music.youtube.com';}catch{}
+  if(!Number.isFinite(ts)||!name||(!id&&!music))return null;
+  const sub=Array.isArray(e.subtitles)?e.subtitles.find(s=>clean(s?.name)):null;
+  const channel=clean(sub?.name).replace(/\s+-\s+Topic$/i,'').trim();
+  return {ts,name,channel,music,id};
+}
+function merge(a,b){
+  const map=new Map();for(const list of [a,b])for(const x of list){const key=JSON.stringify([x.ts,x.id||x.name]);const prior=map.get(key);if(!prior)map.set(key,x);else map.set(key,{...prior,music:prior.music||x.music,channel:prior.channel||x.channel});}return [...map.values()];
+}
+const dbPromise=new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(new Error('Stockage indisponible'));return;}
+  const r=indexedDB.open('wrapped-youtube-v1',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('history');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+});
+async function storage(action,rows){
+  const db=await dbPromise;return new Promise((resolve,reject)=>{
+    const tx=db.transaction('history',action==='get'?'readonly':'readwrite');const store=tx.objectStore('history');
+    const r=action==='get'?store.get('rows'):action==='delete'?store.delete('rows'):store.put(rows,'rows');let result;
+    r.onsuccess=()=>{result=r.result;};tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Écriture annulée'));
+  });
+}
+function status(s){$('status').textContent=s;}
+function lock(value){busy=value;for(const id of ['pick','demo','clear'])$(id).disabled=value;}
+function baseRows(){return $('mixed').checked?historyRows:historyRows.filter(r=>r.music);}
+function refreshYears(){
+  const old=$('year').value;const years=[...new Set(baseRows().map(r=>new Date(r.ts).getFullYear()))].sort((a,b)=>b-a);
+  $('year').replaceChildren(new Option('Toutes',''),...years.map(y=>new Option(String(y),String(y))));if(years.includes(Number(old)))$('year').value=old;
+}
+function rank(root,items,limit){
+  const f=document.createDocumentFragment();items.slice(0,limit).forEach((item,i)=>{const row=label('div','','rank');const title=label('div','');title.append(label('strong',item.name));if(item.sub)title.append(label('small',item.sub));row.append(label('small',String(i+1)),title,label('span',nf.format(item.count),'count'));f.append(row);});
+  if(!items.length)f.append(label('p','Aucun résultat.','empty'));root.replaceChildren(f);
+}
+function tally(map,key,name,sub=''){const item=map.get(key);if(item){item.count++;if(!item.sub)item.sub=sub;}else map.set(key,{name,sub,count:1});}
+const order=(a,b)=>b.count-a.count||a.name.localeCompare(b.name,'fr');
+function refresh(){
+  $('dashboard').hidden=!historyRows.length;$('clear').hidden=demoMode||!historyRows.length;if(!historyRows.length)return;
+  const year=$('year').value, tracks=new Map(), channels=new Map(), months=new Map(), hours=Array(24).fill(0);
+  let count=0;
+  for(const r of baseRows()){
+    const d=new Date(r.ts),y=d.getFullYear();if(year&&Number(year)!==y)continue;
+    count++;hours[d.getHours()]++;tally(tracks,r.id||JSON.stringify([r.name,r.channel]),r.name,r.channel);
+    if(r.channel)tally(channels,r.channel.toLocaleLowerCase('fr'),r.channel);
+    const month=d.getMonth()+1;const key=`${y}-${String(month).padStart(2,'0')}`;months.set(key,(months.get(key)||0)+1);
+  }
+  $('kpis').replaceChildren(...[['Activités',nf.format(count)],['Titres / vidéos',nf.format(tracks.size)],['Chaînes connues',nf.format(channels.size)],['Heure de pointe',count?String(hours.indexOf(Math.max(...hours))).padStart(2,'0')+' h':'—']].map(([k,v])=>{const el=label('div','','card');el.append(label('small',k),label('strong',v));return el;}));
+  const monthly=[...months].sort(([a],[b])=>a.localeCompare(b)).slice(-24);const max=monthly.reduce((m,[,n])=>Math.max(m,n),1);
+  $('monthsCaption').textContent=months.size>24?'24 derniers mois avec activité sur la période.':'';
+  $('months').replaceChildren(...(monthly.length?monthly.map(([m,n])=>{const row=label('div','','month');const bar=label('div','','bar');bar.setAttribute('aria-hidden','true');const fill=label('span','');fill.style.width=(100*n/max)+'%';bar.append(fill);row.append(label('small',m.slice(5)+'/'+m.slice(2,4)),bar,label('b',nf.format(n)));return row;}):[label('p','Aucune activité dans cette sélection. Si ton export ne distingue pas YouTube Music, essaie la case au-dessus.','empty')]));
+  const search=$('search').value.trim().toLocaleLowerCase('fr');rank($('tracks'),[...tracks.values()].filter(r=>`${r.name} ${r.sub}`.toLocaleLowerCase('fr').includes(search)).sort(order),50);
+  rank($('channels'),[...channels.values()].sort(order),20);
+}
+$('pick').onclick=()=>$('file').click();
+$('year').onchange=refresh;$('mixed').onchange=()=>{refreshYears();refresh();};
+let timer;$('search').oninput=()=>{clearTimeout(timer);timer=setTimeout(refresh,150);};
+$('file').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length||busy)return;
+  lock(true);status('Lecture des fichiers…');let previous=demoMode?null:historyRows,items=[],failed=0;
+  try{
+    if(demoMode)previous=await storage('get').catch(()=>[])||[];
+    for(const file of files){try{const data=JSON.parse((await file.text()).replace(/^\uFEFF/,''));if(!Array.isArray(data))throw new Error('Format inconnu');let found=false;for(const entry of data){const row=normalize(entry);if(row){items.push(row);found=true;}}if(!found)failed++;}catch{failed++;}}
+    if(!items.length){status('Aucune activité identifiable. Sélectionne le fichier JSON de l’historique de visionnage, pas le ZIP.');return;}
+    historyRows=merge(previous||[],items);demoMode=false;$('mixed').checked=false;refreshYears();refresh();
+    const saved=await storage('put',historyRows).then(()=>true,()=>false);
+    const music=historyRows.filter(r=>r.music).length;
+    status(`${nf.format(historyRows.length)} activités au total · ${nf.format(music)} identifiées YouTube Music.${music===0?' Coche « Inclure les vidéos YouTube » pour voir les entrées.':''}${failed?` Fichiers ignorés : ${failed}.`:''}${saved?'':' Sauvegarde locale indisponible.'}`);
+  }finally{lock(false);}
+};
+$('demo').onclick=async()=>{
+  if(busy)return;
+  if(demoMode){lock(true);try{const rows=await storage('get');historyRows=Array.isArray(rows)?rows:[];demoMode=false;$('demo').textContent='Données de démo';status(historyRows.length?'Historique local restauré.':'Aucun historique enregistré.');}catch{status('Impossible de relire la sauvegarde.');}finally{lock(false);}}
+  else{const titles=[['Nuits tranquilles','Studio Minuit'],['Au bord du jour','Aube'],['Sans détour','Ligne Claire'],['Lignes de fuite','Studio Minuit'],['Fenêtre ouverte','Quartz'],['Dernier métro','Aube']];const now=new Date();historyRows=Array.from({length:360},(_,i)=>{const [name,channel]=titles[(i*i+i*2+Math.floor(i/7))%titles.length];return {ts:new Date(now.getFullYear(),now.getMonth(),now.getDate()-i%160,7+(i*7)%17,i%60).getTime(),name,channel,music:true,id:''};});demoMode=true;$('demo').textContent='Quitter la démo';status('Données fictives · aucune sauvegarde n’est modifiée.');}
+  $('mixed').checked=false;refreshYears();refresh();
+};
+$('clear').onclick=async()=>{if(busy||demoMode||!confirm('Effacer l’historique YouTube enregistré sur cet appareil ?'))return;lock(true);try{await storage('delete');historyRows=[];refreshYears();refresh();status('Historique local effacé.');}catch{status('Impossible d’effacer la sauvegarde locale.');}finally{lock(false);}};
+lock(true);storage('get').then(rows=>{if(Array.isArray(rows)&&rows.length){historyRows=rows;refreshYears();refresh();status('Historique local restauré.');}}).catch(()=>status('Sauvegarde locale indisponible. Tu peux quand même importer un fichier ou essayer la démo.')).finally(()=>lock(false));
+</script>
+<script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="faf18536387aaffa0c4715f5-|49" defer></script></body>
+</html>
